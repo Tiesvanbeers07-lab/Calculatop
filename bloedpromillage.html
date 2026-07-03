@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promillage Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif;
+      background: #f2f2f7;
+      color: #1c1c1e;
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    .header {
+      padding: 18px 4px 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 31px;
+      letter-spacing: -0.8px;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: #6e6e73;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6e6e73;
+      margin-bottom: 7px;
+    }
+
+    input, select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: #f2f2f7;
+      color: #1c1c1e;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 700;
+      background: #007aff;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .result-number {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin: 6px 0;
+    }
+
+    .muted {
+      color: #6e6e73;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #f2f2f7;
+      margin-top: 10px;
+    }
+
+    .details {
+      margin-top: 16px;
+      border-top: 1px solid #eeeeee;
+      padding-top: 14px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .warning {
+      font-size: 13px;
+      color: #6e6e73;
+      line-height: 1.5;
+      padding: 4px 4px 30px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="header">
+      <h1>Promillage</h1>
+      <div class="subtitle">
+        Schatting op basis van standaardglazen, lichaam en tijd.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="grid">
+        <div>
+          <label>Geslacht</label>
+          <select id="gender">
+            <option value="male">Man</option>
+            <option value="female">Vrouw</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Leeftijd</label>
+          <input id="age" type="number" placeholder="18" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>Gewicht</label>
+          <input id="weight" type="number" placeholder="70 kg" />
+        </div>
+
+        <div>
+          <label>Lengte</label>
+          <input id="height" type="number" placeholder="180 cm" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <label>Hoe wil je rekenen?</label>
+      <select id="mode" onchange="toggleMode()">
+        <option value="standard">Standaardglazen</option>
+        <option value="custom">Eigen drank invullen</option>
+      </select>
+
+      <div id="standardMode">
+        <label>Aantal standaardglazen</label>
+        <input id="standardGlasses" type="number" placeholder="Bijv. 4" />
+        <p class="muted">
+          1 standaardglas bevat ongeveer 10 gram alcohol.
+        </p>
+      </div>
+
+      <div id="customMode" class="hidden">
+        <label>Dranktype</label>
+        <select id="drink">
+          <option value="beer">Bier — 250ml, 5%</option>
+          <option value="largeBeer">Halve liter bier — 500ml, 5%</option>
+          <option value="strongBeer">Speciaalbier — 330ml, 8%</option>
+          <option value="wine">Wijn — 100ml, 12%</option>
+          <option value="shot">Shot — 35ml, 40%</option>
+          <option value="customDrink">Zelf ml en % invullen</option>
+        </select>
+
+        <div class="grid">
+          <div>
+            <label>Aantal glazen</label>
+            <input id="amount" type="number" placeholder="4" />
+          </div>
+
+          <div>
+            <label>ml per glas</label>
+            <input id="customMl" type="number" placeholder="330" />
+          </div>
+        </div>
+
+        <label>Alcoholpercentage</label>
+        <input id="customPercentage" type="number" placeholder="5" />
+      </div>
+    </section>
+
+    <section class="card">
+      <label>Hoeveel uur geleden dronk je je eerste glas?</label>
+      <input id="hoursSinceFirst" type="number" placeholder="Bijv. 3" />
+
+      <label>Hoeveel uur geleden dronk je je laatste glas?</label>
+      <input id="hoursSinceLast" type="number" placeholder="Bijv. 1" />
+
+      <button onclick="calculateBAC()">Bereken</button>
+    </section>
+
+    <section class="card" id="result">
+      <div class="muted">Je uitslag verschijnt hier.</div>
+    </section>
+
+    <p class="warning">
+      Let op: dit is geen medische of juridische meting. Eten, medicatie,
+      spiermassa, gezondheid, tempo van drinken en slaap kunnen veel verschil maken.
+      Gebruik dit nooit om te bepalen of je mag rijden.
+    </p>
+  </main>
+
+  <script>
+    function toggleMode() {
+      const mode = document.getElementById("mode").value;
+      document.getElementById("standardMode").classList.toggle("hidden", mode !== "standard");
+      document.getElementById("customMode").classList.toggle("hidden", mode !== "custom");
+    }
+
+    function calculateBAC() {
+      const gender = document.getElementById("gender").value;
+      const age = Number(document.getElementById("age").value);
+      const weight = Number(document.getElementById("weight").value);
+      const height = Number(document.getElementById("height").value);
+      const mode = document.getElementById("mode").value;
+      const hoursSinceFirst = Number(document.getElementById("hoursSinceFirst").value);
+      const hoursSinceLast = Number(document.getElementById("hoursSinceLast").value);
+
+      if (!age || !weight || !height || hoursSinceFirst < 0 || hoursSinceLast < 0) {
+        showError("Vul leeftijd, gewicht, lengte en tijd correct in.");
+        return;
+      }
+
+      if (hoursSinceLast > hoursSinceFirst) {
+        showError("Laatste glas kan niet langer geleden zijn dan eerste glas.");
+        return;
+      }
+
+      let totalAlcoholGrams = 0;
+
+      if (mode === "standard") {
+        const standardGlasses = Number(document.getElementById("standardGlasses").value);
+
+        if (!standardGlasses) {
+          showError("Vul het aantal standaardglazen in.");
+          return;
+        }
+
+        totalAlcoholGrams = standardGlasses * 10;
+      } else {
+        const drink = document.getElementById("drink").value;
+        const amount = Number(document.getElementById("amount").value);
+
+        const drinks = {
+          beer: { ml: 250, percentage: 5 },
+          largeBeer: { ml: 500, percentage: 5 },
+          strongBeer: { ml: 330, percentage: 8 },
+          wine: { ml: 100, percentage: 12 },
+          shot: { ml: 35, percentage: 40 }
+        };
+
+        let ml;
+        let percentage;
+
+        if (drink === "customDrink") {
+          ml = Number(document.getElementById("customMl").value);
+          percentage = Number(document.getElementById("customPercentage").value);
+        } else {
+          ml = drinks[drink].ml;
+          percentage = drinks[drink].percentage;
+        }
+
+        if (!amount || !ml || !percentage) {
+          showError("Vul aantal glazen, ml en alcoholpercentage correct in.");
+          return;
+        }
+
+        totalAlcoholGrams = amount * ml * (percentage / 100) * 0.789;
+      }
+
+      const bmi = weight / Math.pow(height / 100, 2);
+
+      let r = gender === "male" ? 0.68 : 0.55;
+
+      if (bmi < 18.5) r -= 0.03;
+      if (bmi > 30) r += 0.02;
+      if (age >= 50) r -= 0.04;
+      if (age < 18) r -= 0.02;
+
+      r = Math.max(0.45, Math.min(r, 0.75));
+
+      const absorptionDelay = 0.5;
+      const drinkingWindow = Math.max(hoursSinceFirst - hoursSinceLast, 0.1);
+      const effectiveHours = Math.max(hoursSinceFirst - absorptionDelay, 0);
+
+      const breakdownRate = gender === "male" ? 0.10 : 0.075;
+
+      let peakBAC = totalAlcoholGrams / (weight * r);
+      let currentBAC = peakBAC - (effectiveHours * breakdownRate);
+
+      if (hoursSinceLast < 0.75) {
+        currentBAC += 0.08;
+      }
+
+      currentBAC = Math.max(currentBAC, 0);
+
+      const hoursUntilZero = currentBAC / breakdownRate;
+      const now = new Date();
+      const zeroTime = new Date(now.getTime() + hoursUntilZero * 60 * 60 * 1000);
+
+      let statusText = "";
+      let statusColor = "";
+
+      if (currentBAC === 0) {
+        statusText = "Waarschijnlijk rond 0,0‰";
+        statusColor = "#e8f5e9";
+      } else if (currentBAC < 0.2) {
+        statusText = "Laag, maar niet zeker nul";
+        statusColor = "#eef6ff";
+      } else if (currentBAC < 0.5) {
+        statusText = "Alcohol merkbaar aanwezig";
+        statusColor = "#fff7e6";
+      } else if (currentBAC < 1.0) {
+        statusText = "Boven verkeersgrens";
+        statusColor = "#fff0e6";
+      } else {
+        statusText = "Hoog promillage";
+        statusColor = "#ffecec";
+      }
+
+      document.getElementById("result").innerHTML = `
+        <div class="muted">Geschat huidig promillage</div>
+        <div class="result-number">${currentBAC.toFixed(2)}‰</div>
+        <div class="status" style="background:${statusColor};">${statusText}</div>
+
+        <div class="details">
+          Piekpromillage zonder volledige afbraak: <strong>${peakBAC.toFixed(2)}‰</strong><br>
+          Totaal alcohol: <strong>${totalAlcoholGrams.toFixed(1)} gram</strong><br>
+          Geschatte tijd tot 0,0‰: <strong>${hoursUntilZero.toFixed(1)} uur</strong><br>
+          Ongeveer rond: <strong>${zeroTime.toLocaleTimeString("nl-NL", {
+            hour: "2-digit",
+            minute: "2-digit"
+          })}</strong><br>
+          BMI-correctie gebruikt: <strong>${bmi.toFixed(1)}</strong>
+        </div>
+      `;
+    }
+
+    function showError(message) {
+      document.getElementById("result").innerHTML = `
+        <div class="muted">${message}</div>
+      `;
+    }
+  </script>
+</body>
+</html>
